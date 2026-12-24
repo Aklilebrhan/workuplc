@@ -1,11 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { CheckCircle2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
-import { COMPANY_INFO } from '../data/companyData';
-
-const FORM_RECIPIENT_EMAIL = 'workuacha@gmail.com';
+import { useSiteData } from '../context/siteDataContextDef';
 
 export function ContactPage() {
+  const { content, addLead } = useSiteData();
+  const { companyInfo, contactPage } = content;
+  const recipientEmail = contactPage.recipientEmail || companyInfo.email;
+  const defaultService = contactPage.serviceOptions[0] ?? 'Solar Pumping System';
+
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -14,15 +17,19 @@ export function ContactPage() {
     organization: '',
     phone: '',
     email: '',
-    service: 'Solar Pumping System',
+    service: defaultService,
     location: '',
     capacityOrDepth: '',
     notes: '',
   });
 
+  const selectedService = contactPage.serviceOptions.includes(formData.service)
+    ? formData.service
+    : defaultService;
+
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(
-      `Site Survey Request: ${formData.service} - ${formData.name || 'Client'}`
+      `Site Survey Request: ${selectedService} - ${formData.name || 'Client'}`
     );
     const body = encodeURIComponent(
       [
@@ -30,13 +37,13 @@ export function ContactPage() {
         `Organization: ${formData.organization || 'N/A'}`,
         `Phone / WhatsApp: ${formData.phone}`,
         `Email: ${formData.email}`,
-        `Service: ${formData.service}`,
+        `Service: ${selectedService}`,
         `Site Location: ${formData.location || 'N/A'}`,
         `Capacity / Depth: ${formData.capacityOrDepth || 'N/A'}`,
         `Project Brief: ${formData.notes || 'N/A'}`,
       ].join('\n')
     );
-    return `mailto:${FORM_RECIPIENT_EMAIL}?subject=${subject}&body=${body}`;
+    return `mailto:${recipientEmail}?subject=${subject}&body=${body}`;
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -44,48 +51,63 @@ export function ContactPage() {
     setSubmitting(true);
     setError(null);
 
+    let emailSent = false;
     try {
-      const response = await fetch(`https://formsubmit.co/ajax/${FORM_RECIPIENT_EMAIL}`, {
+      const response = await fetch(`https://formsubmit.co/ajax/${recipientEmail}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
-          _subject: `New Site Survey Request — ${formData.service} (${formData.name})`,
+          _subject: `New Site Survey Request — ${selectedService} (${formData.name})`,
           _template: 'table',
           _replyto: formData.email,
           name: formData.name,
           organization: formData.organization || 'N/A',
           phone: formData.phone,
           email: formData.email,
-          service: formData.service,
+          service: selectedService,
           location: formData.location || 'N/A',
           capacityOrDepth: formData.capacityOrDepth || 'N/A',
           notes: formData.notes || 'N/A',
         }),
       });
-
-      if (!response.ok) {
-        throw new Error('Failed to submit form');
-      }
-
-      setSubmitted(true);
+      emailSent = response.ok;
     } catch {
+      emailSent = false;
+    }
+
+    const result = await addLead({
+      name: formData.name,
+      organization: formData.organization,
+      phone: formData.phone,
+      email: formData.email,
+      service: selectedService,
+      location: formData.location,
+      capacityOrDepth: formData.capacityOrDepth,
+      notes: formData.notes,
+      source: 'Website Form',
+      emailRelayStatus: emailSent ? 'delivered' : 'local-only',
+    });
+
+    setSubmitting(false);
+
+    if (emailSent || result.cloudSaved) {
+      setSubmitted(true);
+    } else {
       setError(
-        'Could not send automatically right now. Please use the email button below or contact us directly.'
+        'Could not deliver your request to the server right now. Please use the email button below or contact us directly.'
       );
-    } finally {
-      setSubmitting(false);
     }
   };
 
   return (
     <div>
       <PageHeader
-        eyebrow="Get In Touch"
-        title="Contact & Request a Quote"
-        subtitle="Request a site survey, technical BoQ, or engineering quotation. Connect with our team directly via phone, WhatsApp, Telegram, or email."
+        eyebrow={contactPage.eyebrow}
+        title={contactPage.title}
+        subtitle={contactPage.subtitle}
       />
 
       <section className="mx-auto max-w-7xl px-6 py-16">
@@ -93,10 +115,10 @@ export function ContactPage() {
           {/* Left: Quote / Site Survey Form */}
           <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm md:p-9 lg:col-span-7">
             <div className="text-xs font-semibold uppercase tracking-wider text-[#193829]">
-              Site Survey &amp; Quotation Form
+              {contactPage.formEyebrow}
             </div>
             <h2 className="font-heading mt-2 text-2xl font-extrabold text-[#16201B] sm:text-3xl">
-              Tell Us About Your Site
+              {contactPage.formTitle}
             </h2>
 
             {submitted ? (
@@ -109,7 +131,7 @@ export function ContactPage() {
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-slate-200">
                   Thank you, <span className="font-semibold text-white">{formData.name || 'Partner'}</span>. Our electromechanical engineering desk has received your inquiry for{' '}
-                  <span className="font-semibold text-[#9DF01B]">{formData.service}</span> and will contact you within 1 business day.
+                  <span className="font-semibold text-[#9DF01B]">{selectedService}</span> and will contact you within 1 business day.
                 </p>
                 <button
                   type="button"
@@ -184,16 +206,15 @@ export function ContactPage() {
                       Required Service
                     </label>
                     <select
-                      value={formData.service}
+                      value={selectedService}
                       onChange={(e) => setFormData({ ...formData, service: e.target.value })}
                       className="w-full rounded-xl border border-slate-200 bg-[#F4F6F5] px-3.5 py-2.5 text-sm text-[#16201B] focus:border-[#193829] focus:bg-white focus:outline-none"
                     >
-                      <option>Solar Pumping System</option>
-                      <option>Solar PV Design & Installation</option>
-                      <option>Deep Well Drilling & Pump Installation</option>
-                      <option>Electromechanical Supply & Switchgear</option>
-                      <option>Engineering, BoQ & Consultancy</option>
-                      <option>Maintenance & Commissioning</option>
+                      {contactPage.serviceOptions.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
                     </select>
                   </div>
                   <div>
@@ -243,7 +264,7 @@ export function ContactPage() {
                       href={buildMailtoHref()}
                       className="mt-2 inline-flex items-center gap-1.5 font-bold text-[#193829] underline"
                     >
-                      Open in Email App ({FORM_RECIPIENT_EMAIL}) →
+                      Open in Email App ({recipientEmail}) →
                     </a>
                   </div>
                 )}
@@ -263,38 +284,38 @@ export function ContactPage() {
           <div className="space-y-6 lg:col-span-5">
             <div className="rounded-2xl bg-[#193829] p-7 text-white">
               <div className="text-xs font-semibold uppercase tracking-wider text-[#9DF01B]">
-                Direct Engineering Desk
+                {contactPage.channelsEyebrow}
               </div>
               <h3 className="font-heading mt-2 text-2xl font-bold">
-                Instant Channels
+                {contactPage.channelsTitle}
               </h3>
 
               <div className="mt-5 space-y-3.5 text-sm">
                 <a
-                  href={COMPANY_INFO.phoneHref}
+                  href={companyInfo.phoneHref}
                   className="flex items-center gap-3 rounded-xl border border-white/15 bg-[#214634] p-3.5 text-white transition-colors hover:border-[#9DF01B]"
                 >
                   <Phone className="h-4 w-4 text-[#9DF01B]" />
                   <div>
                     <div className="text-[10px] font-mono text-slate-300 uppercase">Phone</div>
-                    <div className="font-medium">{COMPANY_INFO.phone}</div>
+                    <div className="font-medium">{companyInfo.phone}</div>
                   </div>
                 </a>
 
                 <a
-                  href={`mailto:${COMPANY_INFO.email}`}
+                  href={`mailto:${companyInfo.email}`}
                   className="flex items-center gap-3 rounded-xl border border-white/15 bg-[#214634] p-3.5 text-white transition-colors hover:border-[#9DF01B]"
                 >
                   <Mail className="h-4 w-4 text-[#9DF01B]" />
                   <div>
                     <div className="text-[10px] font-mono text-slate-300 uppercase">Email</div>
-                    <div className="font-medium">{COMPANY_INFO.email}</div>
+                    <div className="font-medium">{companyInfo.email}</div>
                   </div>
                 </a>
 
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <a
-                    href={COMPANY_INFO.whatsapp}
+                    href={companyInfo.whatsapp}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-center gap-2 rounded-full bg-[#9DF01B] px-4 py-3 text-xs font-bold text-[#16201B] transition-colors hover:bg-[#B2F745]"
@@ -303,7 +324,7 @@ export function ContactPage() {
                     WhatsApp
                   </a>
                   <a
-                    href={COMPANY_INFO.telegram}
+                    href={companyInfo.telegram}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center justify-center gap-2 rounded-full border border-white/25 bg-[#214634] px-4 py-3 text-xs font-bold text-white transition-colors hover:border-[#9DF01B] hover:text-[#9DF01B]"
@@ -319,7 +340,7 @@ export function ContactPage() {
             <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-[#16201B]">
                 <MapPin className="h-4 w-4 text-[#193829]" />
-                <span>{COMPANY_INFO.address}</span>
+                <span>{companyInfo.address}</span>
               </div>
               <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-[#193829]">
                 <svg
@@ -356,7 +377,7 @@ export function ContactPage() {
                 </svg>
 
                 <a
-                  href="https://maps.app.goo.gl/xaEgvfwFA3PPM7tr9"
+                  href={contactPage.mapUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-[#9DF01B] px-3.5 py-1.5 text-[10px] font-bold text-[#16201B] shadow hover:bg-[#B2F745]"
@@ -365,7 +386,7 @@ export function ContactPage() {
                 </a>
               </div>
               <div className="mt-2 font-mono text-[10px] text-[#5B6560] uppercase">
-                11.5742° N, 37.3614° E · Tana Sub City, Bahir Dar
+                {contactPage.mapCoordinatesLabel}
               </div>
             </div>
           </div>

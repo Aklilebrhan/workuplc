@@ -1,71 +1,28 @@
-import { Building2, Droplet, Globe2, Landmark } from 'lucide-react';
 import { PageHeader } from '../components/PageHeader';
 import { CTASection } from '../components/CTASection';
-
-const SECTORS = [
-  {
-    icon: Droplet,
-    title: 'Packaged Water Companies',
-    subtitle: 'High-Yield Bottling & Beverage Plants',
-    desc: 'Continuous-duty deep boreholes, sanitary stainless-steel booster skids, RO feed pumping, and daytime solar PV arrays that slash bottling energy costs.',
-    deliverables: [
-      'Twin-borehole redundancy & automated changeover',
-      'Sanitary AISI 316 piping & VFD constant-pressure manifolds',
-      'Industrial solar PV offsetting daytime plant demand',
-    ],
-  },
-  {
-    icon: Building2,
-    title: 'Institutions & Campuses',
-    subtitle: 'Universities, Hospitals & Industrial Facilities',
-    desc: 'Uninterrupted water supply and hybrid solar microgrids engineered for 24/7 critical facilities where water and power outages are unacceptable.',
-    deliverables: [
-      'Hybrid solar + battery + generator ATS integration',
-      'Elevated & ground reservoir pumping automation',
-      'Preventive SLA maintenance & operator training',
-    ],
-  },
-  {
-    icon: Globe2,
-    title: 'NGOs & Humanitarian Programs',
-    subtitle: 'Rural WASH, Schools & Refugee/Community Water',
-    desc: 'Transparent BoQ & tender compliance, rapid field mobilization, and zero-diesel solar pumping stations built for remote, off-grid sustainability.',
-    deliverables: [
-      'Donor-compliant technical specs & BoQ reporting',
-      'MPPT solar-powered deep-well water points',
-      'Community technician capacity building',
-    ],
-  },
-  {
-    icon: Landmark,
-    title: 'Government Offices & Utilities',
-    subtitle: 'Municipal Water Boards & Public Infrastructure',
-    desc: 'Licensed execution for municipal borehole networks, public irrigation schemes, and electromechanical rehabilitation of aging pump stations.',
-    deliverables: [
-      'High-capacity vertical turbine & submersible stations',
-      'Tender evaluation, supervision & commissioning QA',
-      'Full as-built documentation & warranty backing',
-    ],
-  },
-];
+import { useSiteData } from '../context/siteDataContextDef';
+import { getIconComponent } from '../utils/iconMap';
 
 export function WhoWeServePage() {
+  const { content } = useSiteData();
+  const page = content.whoWeServePage;
+
   return (
     <div>
       <PageHeader
-        eyebrow="Client Sectors"
-        title="Who We Serve"
-        subtitle="Tailored solar, deep-well, and electromechanical engineering for private industry, public utilities, institutions, and humanitarian partners."
+        eyebrow={page.eyebrow}
+        title={page.title}
+        subtitle={page.subtitle}
       />
 
       <section className="mx-auto max-w-7xl px-6 py-16">
         <div className="grid gap-7 md:grid-cols-2">
-          {SECTORS.map((sec, idx) => {
-            const Icon = sec.icon;
-            const isLime = idx === 1;
+          {page.sectors.map((sec) => {
+            const Icon = getIconComponent(sec.icon);
+            const isLime = sec.highlight;
             return (
               <div
-                key={sec.title}
+                key={sec.id}
                 className={`flex flex-col justify-between rounded-2xl p-7 transition-shadow hover:shadow-md ${
                   isLime
                     ? 'bg-[#9DF01B] text-[#16201B]'
@@ -92,8 +49,8 @@ export function WhoWeServePage() {
                 </div>
 
                 <ul className={`mt-5 space-y-2 border-t pt-4 text-xs ${isLime ? 'border-[#16201B]/15 text-[#16201B]' : 'border-slate-200 text-[#16201B]'}`}>
-                  {sec.deliverables.map((d) => (
-                    <li key={d} className="flex items-center gap-2 font-medium">
+                  {sec.deliverables.map((d, idx) => (
+                    <li key={idx} className="flex items-center gap-2 font-medium">
                       <span className={`h-2 w-2 rounded-full ${isLime ? 'bg-[#193829]' : 'bg-[#9DF01B]'}`} />
                       <span>{d}</span>
                     </li>
@@ -105,7 +62,7 @@ export function WhoWeServePage() {
         </div>
       </section>
 
-      <CTASection title="Partner With Worku PLC for Your Sector" />
+      <CTASection title={page.ctaTitle} />
     </div>
   );
 }

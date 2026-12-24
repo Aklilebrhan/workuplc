@@ -1,7 +1,12 @@
 import { Link } from 'react-router-dom';
-import { COMPANY_INFO } from '../data/companyData';
+import { useSiteData } from '../context/siteDataContextDef';
+
+const CURRENT_YEAR = new Date().getFullYear();
 
 export function Footer() {
+  const { content } = useSiteData();
+  const COMPANY_INFO = content.companyInfo;
+
   return (
     <footer className="bg-[#193829] text-white">
       <div className="hatch-band h-3 w-full border-b border-white/10" />
@@ -15,10 +20,11 @@ export function Footer() {
           <Link to="/who-we-serve" className="hover:text-[#9DF01B]">Who We Serve</Link>
           <Link to="/projects" className="hover:text-[#9DF01B]">Projects</Link>
           <Link to="/contact" className="font-semibold text-[#9DF01B] hover:underline">Contact</Link>
+          <Link to="/admin" className="text-slate-400 transition-colors hover:text-[#9DF01B]">Admin</Link>
         </div>
 
         <div className="text-xs text-slate-300 md:text-right">
-          © {new Date().getFullYear()} {COMPANY_INFO.name} · {COMPANY_INFO.contractorGrade}
+          © {CURRENT_YEAR} {COMPANY_INFO.name} · {COMPANY_INFO.contractorGrade}
         </div>
       </div>
     </footer>
