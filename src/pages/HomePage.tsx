@@ -1,27 +1,17 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles } from 'lucide-react';
-import { COMPANY_INFO, KEY_FIGURES, MAIN_SERVICES } from '../data/companyData';
+import { useSiteData } from '../context/siteDataContextDef';
 import { CTASection } from '../components/CTASection';
 
-const TICKER_ITEMS = [
-  'Solar Systems Design & Installation',
-  'Deep Wells & Pumping Systems',
-  'Electromechanical Supply',
-  'Water Works & Construction',
-  'Solar-Powered Pumping',
-  'Engineering & BoQ Consultancy',
-];
-
-const CAPABILITY_BARS = [
-  { label: 'Solar & Hybrid PV Engineering', pct: 95 },
-  { label: 'Deep-Well & Pumping Reliability', pct: 98 },
-  { label: 'Turnkey Electromechanical Delivery', pct: 92 },
-];
-
 export function HomePage() {
+  const { content } = useSiteData();
+  const { companyInfo, keyFigures, mainServices, homePage } = content;
+  const [heroImg0, heroImg1, heroImg2, heroImg3] = homePage.heroImages;
+  const [aboutImg0, aboutImg1] = homePage.aboutImages;
+
   return (
     <div>
-      {/* 1. HERO SECTION (Soft Off-White #F4F6F5 + Staggered 3-Panel Visual Collage) */}
+      {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden bg-[#F4F6F5] py-14 md:py-20">
         <div className="hero-dots pointer-events-none absolute inset-0 opacity-60" />
 
@@ -34,16 +24,16 @@ export function HomePage() {
                 <span className="-ml-1.5 h-3.5 w-3.5 rounded-full bg-[#193829]" />
               </span>
               <span className="text-xs font-semibold text-[#193829]">
-                {COMPANY_INFO.contractorGrade}
+                {companyInfo.contractorGrade}
               </span>
             </div>
 
             <h1 className="font-heading mt-4 text-4xl font-extrabold leading-[1.12] tracking-tight text-[#16201B] sm:text-5xl">
-              Powering Water &amp; Energy Infrastructure with Precision
+              {homePage.heroTitle}
             </h1>
 
             <p className="mt-5 max-w-xl text-sm leading-relaxed text-[#5B6560] sm:text-base">
-              {COMPANY_INFO.subheadline}
+              {companyInfo.subheadline}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-5">
@@ -51,14 +41,14 @@ export function HomePage() {
                 to="/contact"
                 className="inline-flex items-center gap-2 rounded-full bg-[#193829] px-6 py-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#214634]"
               >
-                Request a Site Survey
+                {homePage.heroPrimaryBtn}
                 <ArrowRight className="h-4 w-4 text-[#9DF01B]" />
               </Link>
               <Link
                 to="/solar-systems"
                 className="text-xs font-semibold text-[#16201B] underline decoration-[#193829]/40 underline-offset-4 transition-colors hover:text-[#193829]"
               >
-                View All Services
+                {homePage.heroSecondaryBtn}
               </Link>
             </div>
           </div>
@@ -66,37 +56,35 @@ export function HomePage() {
           {/* Right Half-Circle / Arch-Cornered Collage + Circular Stamp Badge */}
           <div className="relative lg:col-span-6">
             <div className="relative mx-auto grid max-w-lg grid-cols-2 items-center gap-3.5">
-              {/* Left Column (offset down slightly, big left outer curves) */}
               <div className="space-y-3.5 pt-8">
                 <div className="overflow-hidden rounded-tl-[72px] rounded-tr-2xl rounded-bl-2xl rounded-br-2xl border border-slate-200/80 bg-[#101524] shadow-md">
                   <img
-                    src="/images/3d-solar-system.jpg"
-                    alt="3D Solar PV and VFD Inverter System"
+                    src={heroImg0.src}
+                    alt={heroImg0.alt}
                     className="h-44 w-full object-cover"
                   />
                 </div>
                 <div className="overflow-hidden rounded-tl-2xl rounded-tr-2xl rounded-bl-[72px] rounded-br-2xl border border-slate-200/80 bg-white shadow-md">
                   <img
-                    src="/images/project-drilling-rig.jpg"
-                    alt="Mechanized Borehole Drilling Rig"
+                    src={heroImg1.src}
+                    alt={heroImg1.alt}
                     className="h-36 w-full object-cover"
                   />
                 </div>
               </div>
 
-              {/* Right Column (taller, big right half-circle outer curves) */}
               <div className="space-y-3.5 pb-6">
                 <div className="overflow-hidden rounded-tl-2xl rounded-tr-[88px] rounded-bl-2xl rounded-br-2xl border border-slate-200/80 bg-[#101524] shadow-md">
                   <img
-                    src="/images/3d-deep-well-pump.jpg"
-                    alt="3D Multistage Submersible Deep-Well Pump"
+                    src={heroImg2.src}
+                    alt={heroImg2.alt}
                     className="h-52 w-full object-cover"
                   />
                 </div>
                 <div className="overflow-hidden rounded-tl-2xl rounded-tr-2xl rounded-bl-2xl rounded-br-[88px] border border-slate-200/80 bg-[#101524] shadow-md">
                   <img
-                    src="/images/3d-control-switchgear.jpg"
-                    alt="3D Booster Skid and Control Switchgear"
+                    src={heroImg3.src}
+                    alt={heroImg3.alt}
                     className="h-40 w-full object-cover"
                   />
                 </div>
@@ -106,17 +94,14 @@ export function HomePage() {
               <div className="absolute bottom-4 left-4 flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-[#193829] text-center shadow-xl sm:left-6">
                 <div>
                   <div className="text-[9px] font-bold tracking-[0.18em] text-[#9DF01B] uppercase">
-                    WORKU PLC
+                    {homePage.heroBadgeTag}
                   </div>
-                  <div className="mt-0.5 text-[10px] font-semibold leading-tight text-white">
-                    Site Survey
-                    <br />
-                    Ready
+                  <div className="mt-0.5 text-[10px] font-semibold leading-tight text-white whitespace-pre-line">
+                    {homePage.heroBadgeText}
                   </div>
                 </div>
               </div>
 
-              {/* Lime Sparkle Accent */}
               <Sparkles className="absolute -bottom-1 right-3 h-6 w-6 text-[#9DF01B]" />
             </div>
           </div>
@@ -126,10 +111,10 @@ export function HomePage() {
       {/* 2. DARK FOREST GREEN SERVICE TICKER BAR */}
       <div className="bg-[#193829] py-3.5 text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 text-xs font-medium tracking-wide">
-          {TICKER_ITEMS.map((item, idx) => (
-            <div key={item} className="flex items-center gap-5">
+          {homePage.tickerItems.map((item, idx) => (
+            <div key={`${item}-${idx}`} className="flex items-center gap-5">
               <span>{item}</span>
-              {idx < TICKER_ITEMS.length - 1 && (
+              {idx < homePage.tickerItems.length - 1 && (
                 <span className="text-base font-bold text-[#9DF01B]">*</span>
               )}
             </div>
@@ -141,20 +126,19 @@ export function HomePage() {
       <section className="bg-white py-16 md:py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="grid items-center gap-12 lg:grid-cols-12">
-            {/* Left 2-Photo Collage */}
             <div className="relative lg:col-span-5">
               <div className="grid gap-4">
                 <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
                   <img
-                    src="/images/project-solar-borehole.jpg"
-                    alt="Solar-powered deep well pumping station"
+                    src={aboutImg0.src}
+                    alt={aboutImg0.alt}
                     className="h-52 w-full object-cover"
                   />
                 </div>
                 <div className="overflow-hidden rounded-2xl border border-slate-200 shadow-sm">
                   <img
-                    src="/images/project-water-plant.jpg"
-                    alt="Industrial water plant pump room"
+                    src={aboutImg1.src}
+                    alt={aboutImg1.alt}
                     className="h-44 w-full object-cover"
                   />
                 </div>
@@ -162,35 +146,35 @@ export function HomePage() {
 
               <div className="absolute right-4 top-1/2 flex h-20 w-20 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white bg-[#193829] text-center shadow-lg">
                 <span className="text-[10px] font-bold leading-tight text-[#9DF01B]">
-                  15+ YRS
+                  {homePage.aboutBadgeTop}
                   <br />
-                  <span className="text-white">FIELD</span>
+                  <span className="text-white">{homePage.aboutBadgeBottom}</span>
                 </span>
               </div>
             </div>
 
-            {/* Right Story + Progress Bars */}
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2.5">
                 <span className="inline-flex items-center">
                   <span className="h-3.5 w-3.5 rounded-full bg-[#9DF01B]" />
                   <span className="-ml-1.5 h-3.5 w-3.5 rounded-full bg-[#193829]" />
                 </span>
-                <span className="text-xs font-semibold text-[#193829]">About Us</span>
+                <span className="text-xs font-semibold text-[#193829]">
+                  {homePage.aboutEyebrow}
+                </span>
               </div>
 
               <h2 className="font-heading mt-3 text-3xl font-extrabold tracking-tight text-[#16201B] sm:text-4xl">
-                Single-Point Accountability for Water &amp; Solar Systems
+                {homePage.aboutTitle}
               </h2>
 
               <p className="mt-4 text-sm leading-relaxed text-[#5B6560]">
-                Worku PLC unites hydrogeologists, mechanical &amp; electrical engineers, and solar PV architects. From BoQ preparation and mechanized borehole drilling to VFD pump commissioning, we engineer systems built for decades of uptime.
+                {homePage.aboutDescription}
               </p>
 
-              {/* Progress Bars with Lime Thumbs */}
               <div className="mt-7 space-y-5">
-                {CAPABILITY_BARS.map((bar) => (
-                  <div key={bar.label}>
+                {homePage.capabilityBars.map((bar) => (
+                  <div key={bar.id}>
                     <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-[#16201B]">
                       <span>{bar.label}</span>
                       <span className="font-mono">{bar.pct}%</span>
@@ -198,7 +182,7 @@ export function HomePage() {
                     <div className="relative h-2 w-full rounded-full bg-slate-200">
                       <div
                         className="relative h-2 rounded-full bg-[#193829]"
-                        style={{ width: `${bar.pct}%` }}
+                        style={{ width: `${Math.min(100, Math.max(0, bar.pct))}%` }}
                       >
                         <span className="absolute -right-2 -top-1.5 h-5 w-5 rounded-full border-2 border-[#9DF01B] bg-white shadow" />
                       </div>
@@ -211,16 +195,15 @@ export function HomePage() {
                 to="/about"
                 className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#193829] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#214634]"
               >
-                About Us
+                {homePage.aboutButtonLabel}
                 <ArrowRight className="h-4 w-4 text-[#9DF01B]" />
               </Link>
             </div>
           </div>
 
-          {/* Key Figures Strip with Overlapping Dot Dividers */}
           <div className="mt-16 grid grid-cols-2 gap-6 border-t border-slate-200 pt-12 md:grid-cols-4">
-            {KEY_FIGURES.map((fig, i) => (
-              <div key={fig.label} className="relative flex items-center justify-between pr-4">
+            {keyFigures.map((fig, i) => (
+              <div key={fig.id} className="relative flex items-center justify-between pr-4">
                 <div>
                   <div className="font-heading text-3xl font-extrabold text-[#16201B] sm:text-4xl">
                     {fig.value}
@@ -229,7 +212,7 @@ export function HomePage() {
                     {fig.label}
                   </div>
                 </div>
-                {i < KEY_FIGURES.length - 1 && (
+                {i < keyFigures.length - 1 && (
                   <span className="hidden items-center md:inline-flex">
                     <span className="h-3 w-3 rounded-full bg-[#9DF01B]" />
                     <span className="-ml-1.5 h-3 w-3 rounded-full bg-[#193829]" />
@@ -241,7 +224,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* 4. DARK FOREST GREEN SERVICES SECTION (Center Card Highlighted in Electric Lime + 3D Figures) */}
+      {/* 4. DARK FOREST GREEN SERVICES SECTION */}
       <section className="bg-[#193829] text-white">
         <div className="hatch-band h-4 w-full" />
 
@@ -254,11 +237,11 @@ export function HomePage() {
                   <span className="-ml-1.5 h-3.5 w-3.5 rounded-full bg-white/30" />
                 </span>
                 <span className="text-xs font-semibold text-[#9DF01B]">
-                  Our Services
+                  {homePage.servicesEyebrow}
                 </span>
               </div>
               <h2 className="font-heading mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Integrated Electromechanical &amp; Solar Solutions
+                {homePage.servicesTitle}
               </h2>
             </div>
 
@@ -266,14 +249,13 @@ export function HomePage() {
               to="/engineering-consultancy"
               className="inline-flex items-center gap-2 self-start rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#16201B] transition-colors hover:bg-[#9DF01B] md:self-auto"
             >
-              View All Services
+              {homePage.servicesButtonLabel}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          {/* 3-Column Card Grid: Dark / Electric Lime / Dark */}
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {MAIN_SERVICES.map((service, idx) => {
+            {mainServices.map((service, idx) => {
               const isHighlighted = idx === 1;
               return (
                 <Link
@@ -324,7 +306,7 @@ export function HomePage() {
       </section>
 
       {/* 5. CTA SECTION */}
-      <CTASection />
+      <CTASection title={homePage.ctaTitle} />
     </div>
   );
 }

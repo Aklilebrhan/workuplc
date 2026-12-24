@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ChevronDown, Mail, MapPin, Menu, MessageCircle, Phone, Send, X } from 'lucide-react';
-import { COMPANY_INFO } from '../data/companyData';
+import { useSiteData } from '../context/siteDataContextDef';
 import { WorkuLogo } from './WorkuLogo';
 
 const SERVICE_LINKS = [
@@ -12,6 +12,8 @@ const SERVICE_LINKS = [
 ];
 
 export function Navbar() {
+  const { content } = useSiteData();
+  const COMPANY_INFO = content.companyInfo;
   const [mobileOpen, setMobileOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
 
@@ -95,10 +97,10 @@ export function Navbar() {
               <WorkuLogo className="h-11 w-auto shrink-0" />
               <div className="hidden border-l border-[#193829]/15 pl-3 leading-tight xl:block">
                 <span className="block text-[11px] font-semibold tracking-tight text-[#193829]">
-                  Electromechanical &amp;
+                  {COMPANY_INFO.name}
                 </span>
                 <span className="block text-[11px] font-medium text-[#5B6560]">
-                  Water Works Contractor
+                  {COMPANY_INFO.tagline}
                 </span>
               </div>
             </Link>
