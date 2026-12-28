@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { useSiteData } from '../context/siteDataContextDef';
 
 interface CTASectionProps {
   title?: string;
@@ -8,10 +9,13 @@ interface CTASectionProps {
 }
 
 export function CTASection({
-  title = 'Ready to Power Your Water & Energy Infrastructure?',
-  buttonLabel = 'Request a Site Survey',
+  title,
+  buttonLabel,
   to = '/contact',
 }: CTASectionProps) {
+  const { content } = useSiteData();
+  const cta = content.ctaSection;
+
   return (
     <section className="mx-auto max-w-7xl px-6 py-16">
       <div className="overflow-hidden rounded-3xl bg-[#193829] text-white shadow-xl">
@@ -20,8 +24,8 @@ export function CTASection({
           <div className="md:col-span-6">
             <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#10241A]">
               <img
-                src="/images/feature-workshop.jpg"
-                alt="Worku PLC pump testing and engineering assembly"
+                src={cta.image}
+                alt={cta.imageAlt}
                 className="h-60 w-full object-cover md:h-64"
               />
             </div>
@@ -34,22 +38,22 @@ export function CTASection({
                 <span className="-ml-1.5 h-3.5 w-3.5 rounded-full bg-white/30" />
               </span>
               <span className="text-xs font-semibold text-[#9DF01B]">
-                Field Engineering Desk
+                {cta.eyebrow}
               </span>
             </div>
 
             <h2 className="font-heading mt-3 text-2xl font-extrabold leading-tight text-white sm:text-3xl">
-              {title}
+              {title ?? cta.defaultTitle}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Book an on-site hydrogeological survey, solar irradiance audit, or electromechanical load assessment with our engineering team.
+              {cta.description}
             </p>
 
             <Link
               to={to}
               className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#9DF01B] px-6 py-3 text-xs font-bold text-[#16201B] transition-colors hover:bg-[#B2F745]"
             >
-              {buttonLabel}
+              {buttonLabel ?? cta.defaultButtonLabel}
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
